@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Domain Management &amp; Renewal Control</title>
+  <script src="https://cdn.plot.ly/plotly-4.3.1.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">D</div>
+        <div>
+          <div class="eyebrow"></div>
+          <h1>Domain Management</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="recordCount">2 RECORDS LOADED</span>
+        <label class="upload">
+          ↥ Upload JSON
+          <input id="fileInput" type="file" accept=".json,application/json" />
+        </label>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Corporate asset &amp; renewal control</div>
+        <p>Monitor domain health, renewal exposure, registrar mix and project ownership from one live view. Upload a JSON export to refresh every KPI, chart and table.</p>
+      </div>
+      <div class="updated" id="updatedAt">Sample data · ready to import</div>
+    </section>
+
+    <div class="notice" id="notice"></div>
+
+    <section class="filters" aria-label="Global filters">
+      <div class="field">
+        <label for="sourceFilter">Source / Project</label>
+        <select id="sourceFilter"><option value="All">All sources</option></select>
+      </div>
+      <div class="field">
+        <label for="providerFilter">Provider</label>
+        <select id="providerFilter"><option value="All">All providers</option></select>
+      </div>
+      <div class="field">
+        <label for="priorityFilter">Priority</label>
+        <select id="priorityFilter"><option value="All">All priorities</option></select>
+      </div>
+      <div class="field">
+        <label for="statusFilter">Domain status</label>
+        <select id="statusFilter"><option value="All">All statuses</option></select>
+      </div>
+      <div class="field">
+        <label for="renewalFilter">Renewal status</label>
+        <select id="renewalFilter"><option value="All">All renewal states</option></select>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi cyan">
+        <div class="label">Total domains</div>
+        <div class="value" id="kTotal">—</div>
+        <div class="sub">Domains in current view</div>
+      </div>
+      <div class="kpi green">
+        <div class="label">Active domains</div>
+        <div class="value" id="kActive">—</div>
+        <div class="sub" id="activeSub">Portfolio availability</div>
+      </div>
+      <div class="kpi amber">
+        <div class="label">Renew within 30 days</div>
+        <div class="value" id="kRenew">—</div>
+        <div class="sub">Based on expiry date</div>
+      </div>
+      <div class="kpi red">
+        <div class="label">Expired domains</div>
+        <div class="value" id="kExpired">—</div>
+        <div class="sub">Expiry date has passed</div>
+      </div>
+      <div class="kpi purple">
+        <div class="label">Auto renewal OFF</div>
+        <div class="value" id="kAutoOff">—</div>
+        <div class="sub" id="autoSub">Manual renewal exposure</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Domain Status</h2>
+          <span>Domain count</span>
+        </div>
+        <div id="statusChart" class="chart"></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Renewal Status</h2>
+          <span>Upcoming windows</span>
+        </div>
+        <div id="expiryChart" class="chart"></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Registrar distribution</h2>
+          <span>Domains by provider</span>
+        </div>
+        <div id="providerChart" class="chart"></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Total Domains</h2>
+          <span>Domains by source</span>
+        </div>
+        <div id="sourceChart" class="chart"></div>
+      </article>
+    </section>
+
+    <section class="table-card">
+      <div class="table-head">
+        <div>
+          <h2>Renewal watchlist</h2>
+          <p>Sorted by nearest expiry date · filtered with the controls above</p>
+        </div>
+        <span class="pill" id="watchCount">0 DOMAINS</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Domain</th>
+              <th>Source</th>
+              <th>Provider</th>
+              <th>Priority</th>
+              <th>Expiry date</th>
+              <th>Days left</th>
+              <th>Renewal</th>
+              <th>Auto-renew</th>
+            </tr>
+          </thead>
+          <tbody id="domainRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>Local-first dashboard · uploaded data stays in this browser session</span>
+      <span>Expiry calculations use your device's current date</span>
+    </div>
+  </div>
+
+    <script src="js/sample-data.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
