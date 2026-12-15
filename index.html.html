@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Domain Management &amp; Renewal Control</title>
+  <script src="https://cdn.plot.ly/plotly-4.3.1.min.js"></script>
+  <style>
+    :root {
+      --bg: #080d18;
+      --panel: #101827;
+      --panel2: #131f31;
+      --line: #243247;
+      --text: #edf3ff;
+      --muted: #8ea0ba;
+      --cyan: #48d7e8;
+      --blue: #668cff;
+      --green: #42d392;
+      --amber: #f5b84b;
+      --red: #ff6b78;
+      --purple: #b69aff;
+      --shadow: 0 16px 42px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 15% -10%, #142849 0, transparent 38%), var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .wrap {
+      max-width: 1440px;
+      margin: auto;
+      padding: 28px 30px 44px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38d9e9, #627cff);
+      display: grid;
+      place-items: center;
+      color: #07111f;
+      font-weight: 900;
+      font-size: 19px;
+      box-shadow: 0 8px 24px #36d5e544;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(22px, 3vw, 31px);
+      margin: 3px 0 0;
+      letter-spacing: -0.04em;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: #111d2d;
+      color: #b8c8df;
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-size: 12px;
+    }
+
+    .upload {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(120deg, #42d6e6, #7893ff);
+      color: #07111f;
+      font-weight: 800;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px #3fcfe533;
+    }
+
+    .upload input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .intro {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin: 22px 0 18px;
+    }
+
+    .intro p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 660px;
+      line-height: 1.6;
+    }
+
+    .updated {
+      color: var(--muted);
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(130px, 1fr));
+      gap: 11px;
+      padding: 15px;
+      background: rgba(16, 24, 39, 0.86);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 17px;
+    }
+
+    .field label {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+      margin: 0 0 7px 2px;
+    }
+
+    select {
+      width: 100%;
+      background: #0b1422;
+      border: 1px solid #293a52;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--cyan);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .kpi {
+      background: linear-gradient(145deg, #121e30, #0e1726);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 16px 17px;
+      min-height: 112px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi::after {
+      content: "";
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      right: -36px;
+      top: -42px;
+      background: var(--glow);
+      opacity: 0.11;
+    }
+
+    .kpi .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .kpi .value {
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      margin: 10px 0 4px;
+    }
+
+    .kpi .sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .kpi.cyan { --glow: var(--cyan); }
+    .kpi.green { --glow: var(--green); }
+    .kpi.amber { --glow: var(--amber); }
+    .kpi.red { --glow: var(--red); }
+    .kpi.purple { --glow: var(--purple); }
+
+    .kpi.cyan .value { color: var(--cyan); }
+    .kpi.green .value { color: var(--green); }
+    .kpi.amber .value { color: var(--amber); }
+    .kpi.red .value { color: var(--red); }
+    .kpi.purple .value { color: var(--purple); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 13px;
+    }
+
+    .chart-card,
+    .table-card {
+      background: linear-gradient(145deg, #111b2b, #0e1725);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px;
+      min-width: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 3px 0;
+      gap: 10px;
+    }
+
+    .chart-head h2,
+    .table-head h2 {
+      font-size: 13px;
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .chart-head span {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .chart {
+      height: 285px;
+      width: 100%;
+    }
+
+    .table-card {
+      margin-top: 13px;
+    }
+
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 13px;
+      gap: 10px;
+    }
+
+    .table-head p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th {
+      text-align: left;
+      color: #8093ad;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #1c2a3d;
+      font-size: 12px;
+      color: #dce7f7;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .domain {
+      font-weight: 750;
+      color: #f1f6ff;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #203044;
+      color: #c6d4e8;
+    }
+
+    .tag.valid,
+    .tag.active {
+      background: #12382e;
+      color: #63e0ad;
+    }
+
+    .tag.soon {
+      background: #40351d;
+      color: #ffd274;
+    }
+
+    .tag.now {
+      background: #49301d;
+      color: #ffb36b;
+    }
+
+    .tag.expired,
+    .tag.inactive {
+      background: #48232c;
+      color: #ff8994;
+    }
+
+    .tag.pending {
+      background: #302746;
+      color: #c5aaff;
+    }
+
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #71839d;
+      font-size: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .notice {
+      display: none;
+      border: 1px solid #6c4d24;
+      background: #2b2114;
+      color: #ffd68a;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 11px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 980px) {
+      .filters { grid-template-columns: repeat(3, 1fr); }
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+      .chart { height: 260px; }
+    }
+
+    @media (max-width: 620px) {
+      .wrap { padding: 18px 13px 30px; }
+      .topbar { align-items: flex-start; }
+      .top-actions { flex-direction: column; align-items: stretch; }
+      .pill { display: none; }
+      .intro { display: block; }
+      .updated { text-align: left; margin-top: 10px; }
+      .filters { grid-template-columns: repeat(2, 1fr); padding: 12px; }
+      .kpis { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .kpi { padding: 13px; min-height: 100px; }
+      .kpi .value { font-size: 25px; }
+      .chart-card { padding: 10px; }
+      .chart { height: 245px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">D</div>
+        <div>
+          <div class="eyebrow"></div>
+          <h1>Domain Management</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="recordCount">2 RECORDS LOADED</span>
+        <label class="upload">
+          ↥ Upload JSON
+          <input id="fileInput" type="file" accept=".json,application/json" />
+        </label>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Corporate asset &amp; renewal control</div>
+        <p>Monitor domain health, renewal exposure, registrar mix and project ownership from one live view. Upload a JSON export to refresh every KPI, chart and table.</p>
+      </div>
+      <div class="updated" id="updatedAt">Sample data · ready to import</div>
+    </section>
+
+    <div class="notice" id="notice"></div>
+
+    <section class="filters" aria-label="Global filters">
+      <div class="field">
+        <label for="sourceFilter">Source / Project</label>
+        <select id="sourceFilter"><option value="All">All sources</option></select>
+      </div>
+      <div class="field">
+        <label for="providerFilter">Provider</label>
+        <select id="providerFilter"><option value="All">All providers</option></select>
+      </div>
+      <div class="field">
+        <label for="priorityFilter">Priority</label>
+        <select id="priorityFilter"><option value="All">All priorities</option></select>
+      </div>
+      <div class="field">
+        <label for="statusFilter">Domain status</label>
+        <select id="statusFilter"><option value="All">All statuses</option></select>
+      </div>
+      <div class="field">
+        <label for="renewalFilter">Renewal status</label>
+        <select id="renewalFilter"><option value="All">All renewal states</option></select>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi cyan">
+        <div class="label">Total domains</div>
+        <div class="value" id="kTotal">—</div>
+        <div class="sub">Domains in current view</div>
+      </div>
+      <div class="kpi green">
+        <div class="label">Active domains</div>
+        <div class="value" id="kActive">—</div>
+        <div class="sub" id="activeSub">Portfolio availability</div>
+      </div>
+      <div class="kpi amber">
+        <div class="label">Renew within 30 days</div>
+        <div class="value" id="kRenew">—</div>
+        <div class="sub">Based on expiry date</div>
+      </div>
+      <div class="kpi red">
+        <div class="label">Expired domains</div>
+        <div class="value" id="kExpired">—</div>
+        <div class="sub">Expiry date has passed</div>
+      </div>
+      <div class="kpi purple">
+        <div class="label">Auto renewal OFF</div>
+        <div class="value" id="kAutoOff">—</div>
+        <div class="sub" id="autoSub">Manual renewal exposure</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Domain Status</h2>
+          <span>Domain count</span>
+        </div>
+        <div id="statusChart" class="chart"></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Renewal Status</h2>
+          <span>Upcoming windows</span>
+        </div>
+        <div id="expiryChart" class="chart"></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Registrar distribution</h2>
+          <span>Domains by provider</span>
+        </div>
+        <div id="providerChart" class="chart"></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Total Domains</h2>
+          <span>Domains by source</span>
+        </div>
+        <div id="sourceChart" class="chart"></div>
+      </article>
+    </section>
+
+    <section class="table-card">
+      <div class="table-head">
+        <div>
+          <h2>Renewal watchlist</h2>
+          <p>Sorted by nearest expiry date · filtered with the controls above</p>
+        </div>
+        <span class="pill" id="watchCount">0 DOMAINS</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Domain</th>
+              <th>Source</th>
+              <th>Provider</th>
+              <th>Priority</th>
+              <th>Expiry date</th>
+              <th>Days left</th>
+              <th>Renewal</th>
+              <th>Auto-renew</th>
+            </tr>
+          </thead>
+          <tbody id="domainRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>Local-first dashboard · uploaded data stays in this browser session</span>
+      <span>Expiry calculations use your device's current date</span>
+    </div>
+  </div>
+
+  <script>
+    const sampleData = [
+      {
+        "Source": "Anna",
+        "Purchase Date": "01/06/2026",
+        "Domain Names": "annafast.online",
+        "Provider": "Namecheap",
+        "Priority": "High",
+        "Updated Domain  Date": "06/06/2026",
+        "Expiry Date": "01/06/2027",
+        "Domain Status": "Active ",
+        "Renewal Status": "Valid",
+        "Domain Auto Renewal Status": "OFF",
+        "Domain Cost": "30/12/1899"
+      },
+      {
+        "Source": "Bhau",
+        "Purchase Date": "02/09/2024",
+        "Domain Names": "bh8881.com",
+        "Provider": "NameCheap",
+        "Priority": "High",
+        "Updated Domain  Date": "14/08/2026",
+        "Expiry Date": "02/09/2027",
+        "Domain Status": "Active ",
+        "Renewal Status": "Valid",
+        "Domain Auto Renewal Status": "OFF",
+        "Domain Cost": "30/12/1899"
+      }
+    ];
+
+    let rawData = sampleData;
+    const $ = (id) => document.getElementById(id);
+    const norm = (v) => String(v ?? "").trim();
+    const get = (r, ...keys) => {
+      for (const k of keys) {
+        if (r[k] !== undefined && r[k] !== null && norm(r[k]) !== "") {
+          return r[k];
+        }
+      }
+      return "";
+    };
+
+    function parseDate(v) {
+      if (!v) return null;
+      if (v instanceof Date) return isNaN(v) ? null : v;
+      const s = norm(v);
+      const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+      if (m) {
+        const a = +m[1];
+        const b = +m[2];
+        const y = +m[3];
+        const d = a > 12 ? new Date(y, b - 1, a) : b > 12 ? new Date(y, a - 1, b) : new Date(y, b - 1, a);
+        return isNaN(d) ? null : d;
+      }
+      const d = new Date(s);
+      return isNaN(d) ? null : d;
+    }
+
+    function dayDiff(d) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const x = new Date(d);
+      x.setHours(0, 0, 0, 0);
+      return Math.ceil((x - today) / 86400000);
+    }
+
+    function cleanRows(data) {
+      if (!Array.isArray(data)) {
+        throw new Error("Expected a JSON array of domain records.");
+      }
+      return data
+        .filter((x) => x && typeof x === "object" && !Array.isArray(x))
+        .map((r) => {
+          const expiry = parseDate(get(r, "Expiry Date", "Expiry"));
+          const status = norm(get(r, "Domain Status", "Status")) || "Unknown";
+          const explicitRenewal = norm(get(r, "Renewal Status"));
+          let renewal = explicitRenewal;
+          if (expiry) {
+            const n = dayDiff(expiry);
+            if (n <= 0) renewal = "Expired";
+            else if (n <= 30) renewal = "Renew Now";
+            else if (n <= 90) renewal = "Renew Soon";
+            else renewal = "Valid";
+          }
+          return {
+            source: norm(get(r, "Source", "Project", "Project Name")) || "Unassigned",
+            domain: norm(get(r, "Domain Names", "Domain Name", "Domain", "domain")),
+            provider: norm(get(r, "Provider", "Registrar")) || "Unknown",
+            priority: norm(get(r, "Priority")) || "Unspecified",
+            status,
+            renewal: renewal || "Unknown",
+            auto: norm(get(r, "Domain Auto Renewal Status", "Auto Renewal", "Auto-Renewal")) || "Unknown",
+            expiry,
+            expiryText: expiry ? expiry.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" }) : "—",
+            days: expiry ? dayDiff(expiry) : null,
+            cost: get(r, "Domain Cost", "Cost")
+          };
+        })
+        .filter((r) => r.domain);
+    }
+
+    let rows = cleanRows(rawData);
+
+    function unique(key) {
+      return [...new Set(rows.map((r) => r[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    }
+
+    function fillSelect(id, values, allLabel) {
+      const el = $(id);
+      const old = el.value;
+      el.innerHTML = "";
+      const all = document.createElement("option");
+      all.value = "All";
+      all.textContent = allLabel;
+      el.appendChild(all);
+      values.forEach((v) => {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = v;
+        el.appendChild(o);
+      });
+      el.value = values.includes(old) ? old : "All";
+    }
+
+    function populateFilters() {
+      fillSelect("sourceFilter", unique("source"), "All sources");
+      fillSelect("providerFilter", unique("provider"), "All providers");
+      fillSelect("priorityFilter", unique("priority"), "All priorities");
+      fillSelect("statusFilter", unique("status"), "All statuses");
+      fillSelect("renewalFilter", unique("renewal"), "All renewal states");
+    }
+
+    const colors = {
+      Active: "#42d392",
+      Inactive: "#ff6b78",
+      Pending: "#b69aff",
+      Unknown: "#8ea0ba",
+      Valid: "#42d392",
+      "Renew Soon": "#f5b84b",
+      "Renew Now": "#ff9b52",
+      Expired: "#ff6b78"
+    };
+
+    const baseLayout = {
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(0,0,0,0)",
+      font: { color: "#aebdd2", family: "Inter,system-ui,sans-serif", size: 11 },
+      margin: { l: 42, r: 18, t: 12, b: 42 },
+      showlegend: false,
+      xaxis: { gridcolor: "#1e2b3d", zerolinecolor: "#1e2b3d", tickfont: { color: "#8ea0ba" } },
+      yaxis: { gridcolor: "#1e2b3d", zerolinecolor: "#1e2b3d", tickfont: { color: "#8ea0ba" } },
+      autosize: true
+    };
+
+    const config = { responsive: true, displayModeBar: false };
+
+    function plot(id, data, layout = {}) {
+      Plotly.react(id, data, { ...baseLayout, ...layout }, config);
+    }
+
+    function currentRows() {
+      return rows.filter((r) =>
+        ($("sourceFilter").value === "All" || r.source === $("sourceFilter").value) &&
+        ($("providerFilter").value === "All" || r.provider === $("providerFilter").value) &&
+        ($("priorityFilter").value === "All" || r.priority === $("priorityFilter").value) &&
+        ($("statusFilter").value === "All" || r.status === $("statusFilter").value) &&
+        ($("renewalFilter").value === "All" || r.renewal === $("renewalFilter").value)
+      );
+    }
+
+    function countBy(data, key) {
+      const o = {};
+      data.forEach((r) => {
+        o[r[key]] = (o[r[key]] || 0) + 1;
+      });
+      return o;
+    }
+
+    function render() {
+      const data = currentRows();
+      const total = data.length;
+      const active = data.filter((r) => r.status.toLowerCase() === "active").length;
+      const renew = data.filter((r) => r.days !== null && r.days > 0 && r.days <= 30).length;
+      const expired = data.filter((r) => r.days !== null && r.days <= 0).length;
+      const autoOff = data.filter((r) => r.auto.toLowerCase() === "off").length;
+
+      $("kTotal").textContent = total.toLocaleString();
+      $("kActive").textContent = active.toLocaleString();
+      $("kRenew").textContent = renew.toLocaleString();
+      $("kExpired").textContent = expired.toLocaleString();
+      $("kAutoOff").textContent = autoOff.toLocaleString();
+
+      $("activeSub").textContent = total ? `${Math.round((active / total) * 100)}% of current portfolio` : "No matching records";
+      $("autoSub").textContent = total ? `${Math.round((autoOff / total) * 100)}% require manual attention` : "No matching records";
+      $("recordCount").textContent = `${rows.length} RECORD${rows.length === 1 ? "" : "S"} LOADED`;
+
+      const statuses = countBy(data, "status");
+      const sKeys = Object.keys(statuses);
+      plot(
+        "statusChart",
+        [{
+          type: "pie",
+          labels: sKeys,
+          values: sKeys.map((k) => statuses[k]),
+          hole: 0.68,
+          sort: false,
+          textinfo: "label+percent",
+          textfont: { size: 11, color: "#edf3ff" },
+          marker: { colors: sKeys.map((k) => colors[k] || "#668cff"), line: { color: "#101827", width: 3 } },
+          hovertemplate: "%{label}: %{value}<extra></extra>"
+        }],
+        {
+          margin: { l: 8, r: 8, t: 8, b: 8 },
+          showlegend: true,
+          legend: { orientation: "h", y: -0.08, font: { color: "#aebdd2", size: 10 } },
+          annotations: [{
+            text: `<b>${total}</b><br><span style="font-size:10px;color:#8ea0ba">DOMAINS</span>`,
+            showarrow: false,
+            font: { size: 20, color: "#edf3ff" }
+          }]
+        }
+      );
+
+      const windows = [
+        { label: "Expired", n: data.filter((r) => r.days !== null && r.days <= 0).length },
+        { label: "0–30 days", n: data.filter((r) => r.days !== null && r.days > 0 && r.days <= 30).length },
+        { label: "31–60 days", n: data.filter((r) => r.days !== null && r.days > 30 && r.days <= 60).length },
+        { label: "61–90 days", n: data.filter((r) => r.days !== null && r.days > 60 && r.days <= 90).length },
+        { label: "90+ days", n: data.filter((r) => r.days !== null && r.days > 90).length },
+        { label: "No expiry", n: data.filter((r) => r.days === null).length }
+      ];
+      plot(
+        "expiryChart",
+        [{
+          type: "bar",
+          x: windows.map((x) => x.label),
+          y: windows.map((x) => x.n),
+          marker: { color: ["#ff6b78", "#ff9b52", "#f5b84b", "#48d7e8", "#668cff", "#53647c"], cornerradius: 5 },
+          text: windows.map((x) => x.n),
+          textposition: "outside",
+          cliponaxis: false,
+          hovertemplate: "%{x}: %{y} domains<extra></extra>"
+        }],
+        {
+          margin: { l: 35, r: 15, t: 18, b: 48 },
+          yaxis: { ...baseLayout.yaxis, rangemode: "tozero", dtick: 1 },
+          xaxis: { ...baseLayout.xaxis, tickangle: 0 }
+        }
+      );
+
+      const providers = countBy(data, "provider");
+      const pKeys = Object.keys(providers).sort((a, b) => providers[b] - providers[a]);
+      plot(
+        "providerChart",
+        [{
+          type: "bar",
+          orientation: "h",
+          y: pKeys,
+          x: pKeys.map((k) => providers[k]),
+          marker: { color: "#48d7e8", opacity: 0.88 },
+          text: pKeys.map((k) => providers[k]),
+          textposition: "outside",
+          cliponaxis: false,
+          hovertemplate: "%{y}: %{x} domains<extra></extra>"
+        }],
+        {
+          margin: { l: 100, r: 25, t: 15, b: 30 },
+          xaxis: { ...baseLayout.xaxis, rangemode: "tozero", dtick: 1 },
+          yaxis: { ...baseLayout.yaxis, gridcolor: "rgba(0,0,0,0)" }
+        }
+      );
+
+      const sources = countBy(data, "source");
+      const srcKeys = Object.keys(sources).sort((a, b) => sources[b] - sources[a]);
+      plot(
+        "sourceChart",
+        [{
+          type: "bar",
+          x: srcKeys,
+          y: srcKeys.map((k) => sources[k]),
+          marker: { color: "#8d83ff", opacity: 0.9 },
+          text: srcKeys.map((k) => sources[k]),
+          textposition: "outside",
+          cliponaxis: false,
+          hovertemplate: "%{x}: %{y} domains<extra></extra>"
+        }],
+        {
+          margin: { l: 35, r: 20, t: 18, b: 48 },
+          yaxis: { ...baseLayout.yaxis, rangemode: "tozero", dtick: 1 },
+          xaxis: { ...baseLayout.xaxis, tickangle: -15 }
+        }
+      );
+
+      const watch = [...data].sort((a, b) => (a.days ?? Infinity) - (b.days ?? Infinity));
+      $("watchCount").textContent = `${watch.length} DOMAIN${watch.length === 1 ? "" : "S"}`;
+
+      const tbody = $("domainRows");
+      tbody.innerHTML = "";
+      if (!watch.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">No domains match the selected filters.</td></tr>';
+      }
+
+      watch.forEach((r) => {
+        const tr = document.createElement("tr");
+        const renewalClass = r.renewal.toLowerCase().includes("expired")
+          ? "expired"
+          : r.renewal.toLowerCase().includes("now")
+          ? "now"
+          : r.renewal.toLowerCase().includes("soon")
+          ? "soon"
+          : "valid";
+        const statusClass = r.status.toLowerCase() === "active"
+          ? "active"
+          : r.status.toLowerCase() === "inactive"
+          ? "inactive"
+          : "pending";
+
+        const vals = [
+          ["domain", r.domain],
+          ["source", r.source],
+          ["provider", r.provider],
+          ["priority", r.priority],
+          ["expiry", r.expiryText],
+          ["days", r.days === null ? "—" : r.days < 0 ? `${Math.abs(r.days)} overdue` : r.days === 0 ? "Today" : r.days],
+          ["renewal", r.renewal],
+          ["auto", r.auto]
+        ];
+
+        vals.forEach(([key, val]) => {
+          const td = document.createElement("td");
+          if (key === "domain") td.className = "domain";
+          if (key === "renewal" || key === "auto" || key === "priority" || key === "status") {
+            const s = document.createElement("span");
+            s.className = "tag " + (key === "renewal" ? renewalClass : key === "status" ? statusClass : "");
+            s.textContent = val;
+            td.appendChild(s);
+          } else {
+            td.textContent = val;
+          }
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    ["sourceFilter", "providerFilter", "priorityFilter", "statusFilter", "renewalFilter"].forEach((id) => {
+      $(id).addEventListener("change", render);
+    });
+
+    function showNotice(msg) {
+      $("notice").style.display = "block";
+      $("notice").textContent = msg;
+    }
+
+    $("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const next = cleanRows(parsed);
+        if (!next.length) {
+          throw new Error("No usable domain records found. Check that each record includes a Domain Names field.");
+        }
+        rawData = parsed;
+        rows = next;
+        populateFilters();
+        render();
+        $("updatedAt").textContent = `Imported ${file.name} · ${new Date().toLocaleString()}`;
+        $("notice").style.display = "none";
+      } catch (err) {
+        showNotice(`Import failed: ${err.message}`);
+      }
+      e.target.value = "";
+    });
+
+    populateFilters();
+    render();
+
+    window.addEventListener("resize", () => {
+      ["statusChart", "expiryChart", "providerChart", "sourceChart"].forEach((id) => {
+        const el = $(id);
+        if (el && el.data) Plotly.Plots.resize(el);
+      });
+    });
+  </script>
+</body>
+</html>
